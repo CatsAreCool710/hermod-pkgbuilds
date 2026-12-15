@@ -1,0 +1,25 @@
+pkgbase = hermod-server-git
+	pkgdesc = Privacy-first push-to-talk server: it relays end-to-end encrypted voice and text it cannot read (dev branch)
+	pkgver = 0.1.0.r376.gb05ad22
+	pkgrel = 1
+	url = https://github.com/CatsAreCool710/hermod-server
+	install = hermod-server.install
+	arch = x86_64
+	arch = aarch64
+	license = AGPL-3.0-or-later
+	makedepends = cargo
+	makedepends = git
+	makedepends = pkgconf
+	depends = gcc-libs
+	depends = glibc
+	depends = ca-certificates
+	provides = hermod-server=0.1.0
+	conflicts = hermod-server
+	options = !lto
+	backup = etc/hermod/hermod.toml
+	source = hermod-server::git+https://github.com/CatsAreCool710/hermod-server.git#branch=dev
+	source = hermod-protocol::git+https://github.com/CatsAreCool710/hermod-protocol.git
+	sha256sums = SKIP
+	sha256sums = SKIP
+
+pkgname = hermod-server-git

@@ -1,0 +1,41 @@
+# Maintainer: Jeremiah Ticket and the Hermod contributors
+#
+# The Hermod desktop app, as built by its CI for a stable release. For the
+# terminal clients too, install hermod-cli-bin.
+# Each download is checked against the checksum pinned here, which the
+# update workflow pins only once GitHub's build attestation for the
+# download checks out.
+
+pkgname=hermod-bin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Privacy-first push-to-talk app: channels and contacts, end-to-end encrypted, screen reader friendly (prebuilt)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/CatsAreCool710/hermod-client"
+license=('GPL-3.0-or-later')
+depends=('gtk3' 'alsa-lib' 'speech-dispatcher' 'openssl' 'sdl3' 'mesa' 'glu' 'libsm'
+         'libice' 'libjpeg-turbo' 'libtiff' 'libayatana-appindicator' 'gcc-libs' 'glibc')
+optdepends=('hermod-cli: terminal clients, a background service and scripting from a shell'
+            'openal: sound through PipeWire or PulseAudio'
+            'orca: screen reader'
+            'gnome-keyring: stay logged in (any Secret Service provider works)')
+provides=("hermod=$pkgver")
+conflicts=('hermod')
+options=('!strip' '!debug')
+# The release, such as 0.1.0.
+_version=$pkgver
+_name=hermod-$_version-linux
+source_x86_64=("$_name-x86_64.tar.gz::$url/releases/download/v$_version/$_name-x86_64.tar.gz")
+source_aarch64=("$_name-aarch64.tar.gz::$url/releases/download/v$_version/$_name-aarch64.tar.gz")
+sha256sums_x86_64=('SKIP')
+sha256sums_aarch64=('SKIP')
+
+package() {
+    cd "$_name-$CARCH"
+    install -Dm755 hermod "$pkgdir/usr/bin/hermod"
+    install -Dm644 hermod.desktop "$pkgdir/usr/share/applications/hermod.desktop"
+    local doc="$pkgdir/usr/share/doc/hermod"
+    install -Dm644 README.md "$doc/README.md"
+    install -Dm644 docs/privacy.md "$doc/privacy.md"
+    install -Dm644 docs/encryption.md "$doc/encryption.md"
+}

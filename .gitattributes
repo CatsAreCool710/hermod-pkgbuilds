@@ -1,0 +1,3 @@
+# Keep LF everywhere: the PKGBUILDs and scripts run on Linux whatever the
+# checkout machine prefers.
+* text=auto eol=lf

@@ -1,0 +1,28 @@
+pkgbase = hermod-cli-bin
+	pkgdesc = Hermod push-to-talk for Linux terminals and consoles: the terminal client, the terminal UI and a background service (prebuilt)
+	pkgver = 0.1.0
+	pkgrel = 1
+	url = https://github.com/CatsAreCool710/hermod-client
+	install = hermod-cli.install
+	arch = x86_64
+	arch = aarch64
+	license = GPL-3.0-or-later
+	depends = openssl
+	depends = alsa-lib
+	depends = zlib
+	depends = brotli
+	depends = zstd
+	depends = gcc-libs
+	depends = glibc
+	optdepends = openal: sound through PipeWire or PulseAudio, also in a text console
+	optdepends = gnome-keyring: keep the login in a keyring rather than a private file
+	provides = hermod-cli=0.1.0
+	conflicts = hermod-cli
+	options = !strip
+	options = !debug
+	source_x86_64 = hermod-0.1.0-linux-x86_64.tar.gz::https://github.com/CatsAreCool710/hermod-client/releases/download/v0.1.0/hermod-0.1.0-linux-x86_64.tar.gz
+	sha256sums_x86_64 = SKIP
+	source_aarch64 = hermod-0.1.0-linux-aarch64.tar.gz::https://github.com/CatsAreCool710/hermod-client/releases/download/v0.1.0/hermod-0.1.0-linux-aarch64.tar.gz
+	sha256sums_aarch64 = SKIP
+
+pkgname = hermod-cli-bin

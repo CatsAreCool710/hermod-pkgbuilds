@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A newer push to the same branch or pull request cancels the older run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # scripts/check.sh with every tool it uses: secrets (gitleaks), the
+  # scripts, PKGBUILDs and install files (shellcheck), the workflows
+  # (actionlint), each .SRCINFO against its PKGBUILD, and the PKGBUILDs
+  # (namcap).
+  lint:
+    name: Secrets, scripts, workflows and PKGBUILDs
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - name: Tools, and a user for makepkg
+        run: |
+          pacman -Syu --noconfirm --needed git shellcheck actionlint gitleaks namcap
+          useradd --create-home builder
+      - uses: actions/checkout@v4
+        with:
+          # The whole history, so gitleaks checks every commit.
+          fetch-depth: 0
+      - name: Check
+        run: |
+          chown -R builder "$GITHUB_WORKSPACE"
+          sudo -u builder env LINT_REQUIRE=1 scripts/check.sh
+
+  commits:
+    name: Commit messages
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: scripts/commit-lint.sh "origin/${{ github.base_ref }}..HEAD"

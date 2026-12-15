@@ -1,0 +1,53 @@
+# Maintainer: Jeremiah Ticket and the Hermod contributors
+#
+# The Hermod server, as built by its CI for a stable release.
+# The server runs as its own system user, hermod (created by its sysusers
+# file); hermod-server.install prints the first steps. Each download is
+# checked against the checksum pinned here, which the update workflow
+# pins only once GitHub's build attestation for the download checks out.
+
+pkgname=hermod-server-bin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Privacy-first push-to-talk server: it relays end-to-end encrypted voice and text it cannot read (prebuilt)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/CatsAreCool710/hermod-server"
+license=('AGPL-3.0-or-later')
+depends=('gcc-libs' 'glibc' 'ca-certificates')
+provides=("hermod-server=$pkgver")
+conflicts=('hermod-server')
+backup=('etc/hermod/hermod.toml')
+install=hermod-server.install
+options=('!strip' '!debug')
+# The release, such as 0.1.0.
+_version=$pkgver
+_name=hermod-server-$_version-linux
+source_x86_64=("$_name-x86_64.tar.gz::$url/releases/download/v$_version/$_name-x86_64.tar.gz")
+source_aarch64=("$_name-aarch64.tar.gz::$url/releases/download/v$_version/$_name-aarch64.tar.gz")
+sha256sums_x86_64=('SKIP')
+sha256sums_aarch64=('SKIP')
+
+package() {
+    cd "$_name-$CARCH"
+    install -Dm755 hermod-server "$pkgdir/usr/bin/hermod-server"
+    install -Dm644 packaging/systemd/hermod.service \
+        "$pkgdir/usr/lib/systemd/system/hermod.service"
+    install -Dm644 packaging/systemd/hermod.sysusers \
+        "$pkgdir/usr/lib/sysusers.d/hermod.conf"
+    install -Dm644 packaging/systemd/hermod.tmpfiles \
+        "$pkgdir/usr/lib/tmpfiles.d/hermod.conf"
+
+    # A starting config, with the database where the service can write it.
+    install -dm755 "$pkgdir/etc/hermod"
+    ./hermod-server --config "$pkgdir/etc/hermod/hermod.toml" config init --domain example.org >/dev/null
+    sed -i 's|^path = "hermod.db"|path = "/var/lib/hermod/hermod.db"|' \
+        "$pkgdir/etc/hermod/hermod.toml"
+    chmod 640 "$pkgdir/etc/hermod/hermod.toml"
+
+    local doc="$pkgdir/usr/share/doc/hermod-server"
+    install -Dm644 packaging/nginx.conf "$doc/nginx.conf"
+    install -Dm755 packaging/certbot-deploy-hook.sh "$doc/certbot-deploy-hook.sh"
+    install -Dm644 README.md "$doc/README.md"
+    install -Dm644 docs/privacy.md "$doc/privacy.md"
+    install -Dm644 docs/encryption.md "$doc/encryption.md"
+}

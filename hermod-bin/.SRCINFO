@@ -1,0 +1,36 @@
+pkgbase = hermod-bin
+	pkgdesc = Privacy-first push-to-talk app: channels and contacts, end-to-end encrypted, screen reader friendly (prebuilt)
+	pkgver = 0.1.0
+	pkgrel = 1
+	url = https://github.com/CatsAreCool710/hermod-client
+	arch = x86_64
+	arch = aarch64
+	license = GPL-3.0-or-later
+	depends = gtk3
+	depends = alsa-lib
+	depends = speech-dispatcher
+	depends = openssl
+	depends = sdl3
+	depends = mesa
+	depends = glu
+	depends = libsm
+	depends = libice
+	depends = libjpeg-turbo
+	depends = libtiff
+	depends = libayatana-appindicator
+	depends = gcc-libs
+	depends = glibc
+	optdepends = hermod-cli: terminal clients, a background service and scripting from a shell
+	optdepends = openal: sound through PipeWire or PulseAudio
+	optdepends = orca: screen reader
+	optdepends = gnome-keyring: stay logged in (any Secret Service provider works)
+	provides = hermod=0.1.0
+	conflicts = hermod
+	options = !strip
+	options = !debug
+	source_x86_64 = hermod-0.1.0-linux-x86_64.tar.gz::https://github.com/CatsAreCool710/hermod-client/releases/download/v0.1.0/hermod-0.1.0-linux-x86_64.tar.gz
+	sha256sums_x86_64 = SKIP
+	source_aarch64 = hermod-0.1.0-linux-aarch64.tar.gz::https://github.com/CatsAreCool710/hermod-client/releases/download/v0.1.0/hermod-0.1.0-linux-aarch64.tar.gz
+	sha256sums_aarch64 = SKIP
+
+pkgname = hermod-bin

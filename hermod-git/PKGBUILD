@@ -1,0 +1,69 @@
+# Maintainer: Jeremiah Ticket and the Hermod contributors
+#
+# The Hermod desktop app, built from the newest commit on its dev branch:
+# what the dev pre-releases are made from. It may break. The first build
+# compiles wxWidgets and takes a while.
+
+pkgname=hermod-git
+pkgver=0.1.0.r411.gd24eb20
+pkgrel=1
+pkgdesc="Privacy-first push-to-talk app: channels and contacts, end-to-end encrypted, screen reader friendly (dev branch)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/CatsAreCool710/hermod-client"
+license=('GPL-3.0-or-later')
+depends=('gtk3' 'alsa-lib' 'speech-dispatcher' 'openssl' 'sdl3' 'mesa' 'glu' 'libsm'
+         'libice' 'libjpeg-turbo' 'libtiff' 'libayatana-appindicator' 'gcc-libs' 'glibc')
+optdepends=('hermod-cli: terminal clients, a background service and scripting from a shell'
+            'openal: sound through PipeWire or PulseAudio'
+            'orca: screen reader'
+            'gnome-keyring: stay logged in (any Secret Service provider works)')
+makedepends=('cargo' 'git' 'clang' 'cmake' 'ninja' 'pkgconf')
+provides=("hermod=${pkgver%%.r*}")
+conflicts=('hermod')
+options=('!lto')
+# GitHub's own source tarballs leave out the protocol submodule, so both
+# repositories come from git and prepare() joins them.
+source=("hermod-client::git+$url.git#branch=dev"
+        "hermod-protocol::git+https://github.com/CatsAreCool710/hermod-protocol.git")
+sha256sums=('SKIP'
+            'SKIP')
+
+pkgver() {
+    cd hermod-client
+    local version
+    version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+    printf '%s.r%s.g%s' "$version" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+prepare() {
+    cd hermod-client
+    git submodule init
+    git config submodule.protocol.url "$srcdir/hermod-protocol"
+    git -c protocol.file.allow=always submodule update
+    cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+    cd hermod-client
+    export CARGO_TARGET_DIR="$srcdir/target"
+    cargo build --frozen --release -p hermod-gui
+}
+
+check() {
+    # The engine tests need a running server program; here, only the
+    # tests that stand alone.
+    cd hermod-client
+    export CARGO_TARGET_DIR="$srcdir/target"
+    cargo test --frozen --release -p hermod-core --lib
+}
+
+package() {
+    local src="$srcdir/hermod-client"
+    install -Dm755 "$srcdir/target/release/hermod" "$pkgdir/usr/bin/hermod"
+    install -Dm644 "$src/packaging/linux/hermod.desktop" \
+        "$pkgdir/usr/share/applications/hermod.desktop"
+    local doc="$pkgdir/usr/share/doc/hermod"
+    install -Dm644 "$src/README.md" "$doc/README.md"
+    install -Dm644 "$src/protocol/docs/privacy.md" "$doc/privacy.md"
+    install -Dm644 "$src/protocol/docs/encryption.md" "$doc/encryption.md"
+}

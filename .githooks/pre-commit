@@ -1,0 +1,18 @@
+#!/bin/sh
+# Before each commit: no build output or secrets staged, and no secrets in
+# what is staged (when gitleaks is installed).
+bad=$(git diff --cached --name-only --diff-filter=AM | grep -E \
+    '\.(pkg\.tar\.[a-z0-9]+|tar\.gz|pem|key|p12|pfx|age)$|(^|/)\.env(\.|$)|/(src|pkg)/' || true)
+if [ -n "$bad" ]; then
+    echo "pre-commit: these look like build output or secrets and are not committed:" >&2
+    echo "$bad" | sed 's/^/  /' >&2
+    echo "Unstage them with: git restore --staged FILE" >&2
+    exit 1
+fi
+
+if command -v gitleaks >/dev/null 2>&1; then
+    if ! gitleaks git . --staged --no-banner --redact --log-level warn; then
+        echo "pre-commit: gitleaks found what looks like a secret in the staged changes." >&2
+        exit 1
+    fi
+fi

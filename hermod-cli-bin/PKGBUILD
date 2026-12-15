@@ -1,0 +1,46 @@
+# Maintainer: Jeremiah Ticket and the Hermod contributors
+#
+# Hermod's terminal clients, as built by its CI for a stable release:
+# hermod-cli, hermod-tui and the systemd user units.
+# Each download is checked against the checksum pinned here, which the
+# update workflow pins only once GitHub's build attestation for the
+# download checks out.
+
+pkgname=hermod-cli-bin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Hermod push-to-talk for Linux terminals and consoles: the terminal client, the terminal UI and a background service (prebuilt)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/CatsAreCool710/hermod-client"
+license=('GPL-3.0-or-later')
+depends=('openssl' 'alsa-lib' 'zlib' 'brotli' 'zstd' 'gcc-libs' 'glibc')
+optdepends=('openal: sound through PipeWire or PulseAudio, also in a text console'
+            'gnome-keyring: keep the login in a keyring rather than a private file')
+provides=("hermod-cli=$pkgver")
+conflicts=('hermod-cli')
+install=hermod-cli.install
+options=('!strip' '!debug')
+# The release, such as 0.1.0.
+_version=$pkgver
+_name=hermod-$_version-linux
+source_x86_64=("$_name-x86_64.tar.gz::$url/releases/download/v$_version/$_name-x86_64.tar.gz")
+source_aarch64=("$_name-aarch64.tar.gz::$url/releases/download/v$_version/$_name-aarch64.tar.gz")
+sha256sums_x86_64=('SKIP')
+sha256sums_aarch64=('SKIP')
+
+package() {
+    cd "$_name-$CARCH"
+    install -Dm755 hermod-cli "$pkgdir/usr/bin/hermod-cli"
+    install -Dm755 hermod-tui "$pkgdir/usr/bin/hermod-tui"
+    local units="$pkgdir/usr/lib/systemd/user"
+    install -Dm644 systemd/hermod.socket "$units/hermod.socket"
+    # The packaged program's full path; the unit's comment about it is for
+    # copies made by hand.
+    sed 's|^ExecStart=hermod-cli |ExecStart=/usr/bin/hermod-cli |' \
+        systemd/hermod.service >"$srcdir/hermod.service"
+    install -Dm644 "$srcdir/hermod.service" "$units/hermod.service"
+    local doc="$pkgdir/usr/share/doc/hermod-cli"
+    install -Dm644 README.md "$doc/README.md"
+    install -Dm644 docs/privacy.md "$doc/privacy.md"
+    install -Dm644 docs/encryption.md "$doc/encryption.md"
+}

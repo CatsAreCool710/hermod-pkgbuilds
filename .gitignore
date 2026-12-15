@@ -1,0 +1,18 @@
+# What makepkg leaves in a package folder: its working folders, the git
+# mirrors and downloads it fetched, and the packages it built.
+/*/src/
+/*/pkg/
+/*/hermod-server/
+/*/hermod-client/
+/*/hermod-protocol/
+*.tar.gz
+*.pkg.tar*
+*.log
+
+# Editors and operating systems
+*.swp
+*~
+.DS_Store
+.idea/
+.vscode/
+Thumbs.db

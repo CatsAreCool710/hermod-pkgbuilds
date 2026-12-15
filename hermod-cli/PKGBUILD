@@ -1,0 +1,66 @@
+# Maintainer: Jeremiah Ticket and the Hermod contributors
+#
+# Hermod's terminal clients, built from the source of a stable release:
+# hermod-cli, hermod-tui and the systemd user units for running it in the
+# background. It needs no desktop and does not build the desktop app.
+
+pkgname=hermod-cli
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Hermod push-to-talk for Linux terminals and consoles: the terminal client, the terminal UI and a background service"
+arch=('x86_64' 'aarch64')
+url="https://github.com/CatsAreCool710/hermod-client"
+license=('GPL-3.0-or-later')
+depends=('openssl' 'alsa-lib' 'zlib' 'brotli' 'zstd' 'gcc-libs' 'glibc')
+optdepends=('openal: sound through PipeWire or PulseAudio, also in a text console'
+            'gnome-keyring: keep the login in a keyring rather than a private file')
+makedepends=('cargo' 'git' 'clang' 'cmake' 'pkgconf')
+install=hermod-cli.install
+options=('!lto')
+# GitHub's own source tarballs leave out the protocol submodule, so both
+# repositories come from git and prepare() joins them.
+source=("hermod-client::git+$url.git#tag=v$pkgver"
+        "hermod-protocol::git+https://github.com/CatsAreCool710/hermod-protocol.git")
+sha256sums=('SKIP'
+            'SKIP')
+
+prepare() {
+    cd hermod-client
+    git submodule init
+    git config submodule.protocol.url "$srcdir/hermod-protocol"
+    git -c protocol.file.allow=always submodule update
+    cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+    cd hermod-client
+    export CARGO_TARGET_DIR="$srcdir/target"
+    # A release build is named X.Y.Z, not X.Y.Z-dev.N.
+    export HERMOD_RELEASE=1
+    cargo build --frozen --release -p hermod-cli -p hermod-tui
+}
+
+check() {
+    # The engine tests need a running server program; here, only the
+    # tests that stand alone.
+    cd hermod-client
+    export CARGO_TARGET_DIR="$srcdir/target"
+    cargo test --frozen --release -p hermod-core --lib
+}
+
+package() {
+    local src="$srcdir/hermod-client"
+    install -Dm755 "$srcdir/target/release/hermod-cli" "$pkgdir/usr/bin/hermod-cli"
+    install -Dm755 "$srcdir/target/release/hermod-tui" "$pkgdir/usr/bin/hermod-tui"
+    local units="$pkgdir/usr/lib/systemd/user"
+    install -Dm644 "$src/crates/hermod-cli/systemd/hermod.socket" "$units/hermod.socket"
+    # The packaged program's full path; the unit's comment about it is for
+    # copies made by hand.
+    sed 's|^ExecStart=hermod-cli |ExecStart=/usr/bin/hermod-cli |' \
+        "$src/crates/hermod-cli/systemd/hermod.service" >"$srcdir/hermod.service"
+    install -Dm644 "$srcdir/hermod.service" "$units/hermod.service"
+    local doc="$pkgdir/usr/share/doc/hermod-cli"
+    install -Dm644 "$src/README.md" "$doc/README.md"
+    install -Dm644 "$src/protocol/docs/privacy.md" "$doc/privacy.md"
+    install -Dm644 "$src/protocol/docs/encryption.md" "$doc/encryption.md"
+}

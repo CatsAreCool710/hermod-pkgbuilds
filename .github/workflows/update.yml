@@ -1,0 +1,83 @@
+name: Update packages
+
+# Every few hours, and when run by hand: moves the -bin, -dev-bin and
+# stable source packages to the newest Hermod releases (scripts/update.sh),
+# then builds, checks and installs each package that changed in a clean
+# Arch Linux container (scripts/test-package.sh). Only if all of that
+# passes does it commit the change.
+on:
+  schedule:
+    - cron: "23 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: "Folders to build and test even if unchanged, separated by spaces (such as hermod-dev-bin hermod-cli-dev-bin)"
+        required: false
+        default: ""
+
+# One at a time: two runs would race to commit the same change.
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    name: Follow the newest releases
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    permissions:
+      # To commit the updated PKGBUILDs.
+      contents: write
+    steps:
+      - name: Tools, and a user for makepkg
+        run: |
+          pacman -Syu --noconfirm --needed git github-cli jq namcap
+          useradd --create-home builder
+          # makepkg installs what a package needs, and the test installs
+          # and removes the package, through sudo.
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' >/etc/sudoers.d/builder
+      - uses: actions/checkout@v4
+      - name: Find new releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          chown -R builder "$GITHUB_WORKSPACE"
+          if ! scripts/update.sh "$RUNNER_TEMP/changed"; then
+            echo "::warning::Some packages were left as they are: a release's downloads are missing or not attested. See this step's log."
+          fi
+      - name: Build, check and install
+        env:
+          EXTRA: ${{ inputs.packages }}
+        run: |
+          # shellcheck disable=SC2086 # EXTRA is a list of folders.
+          folders=$(printf '%s\n' $EXTRA | cat - "$RUNNER_TEMP/changed" | sort -u | grep . || true)
+          if [ -z "$folders" ]; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          for folder in $folders; do
+            if [ ! -f "$folder/PKGBUILD" ]; then
+              echo "There is no package folder $folder." >&2
+              exit 1
+            fi
+          done
+          # shellcheck disable=SC2086 # One argument per folder.
+          scripts/test-package.sh $folders
+      - name: Commit
+        run: |
+          if [ ! -s "$RUNNER_TEMP/changed" ]; then
+            exit 0
+          fi
+          summary=""
+          while read -r folder; do
+            git add "$folder/PKGBUILD" "$folder/.SRCINFO"
+            summary="$summary${summary:+, }$folder $(sed -n 's/^pkgver=//p' "$folder/PKGBUILD")"
+          done <"$RUNNER_TEMP/changed"
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "build(packages): $summary"
+          git push

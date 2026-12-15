@@ -1,0 +1,70 @@
+# Maintainer: Jeremiah Ticket and the Hermod contributors
+#
+# The Hermod server, built from the source of a stable release. The
+# server runs as its own system user, hermod (created by its sysusers
+# file); hermod-server.install prints the first steps.
+
+pkgname=hermod-server
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Privacy-first push-to-talk server: it relays end-to-end encrypted voice and text it cannot read"
+arch=('x86_64' 'aarch64')
+url="https://github.com/CatsAreCool710/hermod-server"
+license=('AGPL-3.0-or-later')
+depends=('gcc-libs' 'glibc' 'ca-certificates')
+makedepends=('cargo' 'git' 'pkgconf')
+backup=('etc/hermod/hermod.toml')
+install=hermod-server.install
+options=('!lto')
+# GitHub's own source tarballs leave out the protocol submodule, so both
+# repositories come from git and prepare() joins them.
+source=("hermod-server::git+$url.git#tag=v$pkgver"
+        "hermod-protocol::git+https://github.com/CatsAreCool710/hermod-protocol.git")
+sha256sums=('SKIP'
+            'SKIP')
+
+prepare() {
+    cd hermod-server
+    git submodule init
+    git config submodule.protocol.url "$srcdir/hermod-protocol"
+    git -c protocol.file.allow=always submodule update
+    cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+    cd hermod-server
+    export CARGO_TARGET_DIR="$srcdir/target"
+    export HERMOD_DEFAULT_CONFIG=/etc/hermod/hermod.toml
+    # A release build is named X.Y.Z, not X.Y.Z-dev.N.
+    export HERMOD_RELEASE=1
+    cargo build --frozen --release -p hermod-server-bin
+}
+
+# No check(): the project's CI runs every test on each push, and building
+# the tests too doubles the build on a small server.
+
+package() {
+    local src="$srcdir/hermod-server"
+    local bin="$srcdir/target/release/hermod-server"
+    install -Dm755 "$bin" "$pkgdir/usr/bin/hermod-server"
+    install -Dm644 "$src/packaging/systemd/hermod.service" \
+        "$pkgdir/usr/lib/systemd/system/hermod.service"
+    install -Dm644 "$src/packaging/systemd/hermod.sysusers" \
+        "$pkgdir/usr/lib/sysusers.d/hermod.conf"
+    install -Dm644 "$src/packaging/systemd/hermod.tmpfiles" \
+        "$pkgdir/usr/lib/tmpfiles.d/hermod.conf"
+
+    # A starting config, with the database where the service can write it.
+    install -dm755 "$pkgdir/etc/hermod"
+    "$bin" --config "$pkgdir/etc/hermod/hermod.toml" config init --domain example.org >/dev/null
+    sed -i 's|^path = "hermod.db"|path = "/var/lib/hermod/hermod.db"|' \
+        "$pkgdir/etc/hermod/hermod.toml"
+    chmod 640 "$pkgdir/etc/hermod/hermod.toml"
+
+    local doc="$pkgdir/usr/share/doc/hermod-server"
+    install -Dm644 "$src/packaging/nginx.conf" "$doc/nginx.conf"
+    install -Dm755 "$src/packaging/certbot-deploy-hook.sh" "$doc/certbot-deploy-hook.sh"
+    install -Dm644 "$src/README.md" "$doc/README.md"
+    install -Dm644 "$src/protocol/docs/privacy.md" "$doc/privacy.md"
+    install -Dm644 "$src/protocol/docs/encryption.md" "$doc/encryption.md"
+}
