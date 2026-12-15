@@ -28,8 +28,8 @@ _version=${pkgver/dev/-dev.}
 _name=hermod-server-$_version-linux
 source_x86_64=("$_name-x86_64.tar.gz::$url/releases/download/v$_version/$_name-x86_64.tar.gz")
 source_aarch64=("$_name-aarch64.tar.gz::$url/releases/download/v$_version/$_name-aarch64.tar.gz")
-sha256sums_x86_64=('SKIP')
-sha256sums_aarch64=('SKIP')
+sha256sums_x86_64=('b53569dc92790cb26b39ae5169ea407784a56692bb041adb9102e00a98d9c7fb')
+sha256sums_aarch64=('49ce5f349ee72c7d4f3dcf02c43ec8bd301f2baef95ec38e9ebb897746ec74be')
 
 package() {
     cd "$_name-$CARCH"

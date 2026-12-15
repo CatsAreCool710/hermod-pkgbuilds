@@ -17,8 +17,8 @@ pkgbase = hermod-server-dev-bin
 	options = !debug
 	backup = etc/hermod/hermod.toml
 	source_x86_64 = hermod-server-0.1.0-dev.376-linux-x86_64.tar.gz::https://github.com/CatsAreCool710/hermod-server/releases/download/v0.1.0-dev.376/hermod-server-0.1.0-dev.376-linux-x86_64.tar.gz
-	sha256sums_x86_64 = SKIP
+	sha256sums_x86_64 = b53569dc92790cb26b39ae5169ea407784a56692bb041adb9102e00a98d9c7fb
 	source_aarch64 = hermod-server-0.1.0-dev.376-linux-aarch64.tar.gz::https://github.com/CatsAreCool710/hermod-server/releases/download/v0.1.0-dev.376/hermod-server-0.1.0-dev.376-linux-aarch64.tar.gz
-	sha256sums_aarch64 = SKIP
+	sha256sums_aarch64 = 49ce5f349ee72c7d4f3dcf02c43ec8bd301f2baef95ec38e9ebb897746ec74be
 
 pkgname = hermod-server-dev-bin
