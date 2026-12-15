@@ -15,7 +15,7 @@ cd "$(dirname "$0")/.."
 
 missing=0
 skip() {
-    echo "check: $1 is not installed, so $2 is not checked here (CI checks it)." >&2
+    echo "check: $1 is not installed, so this does not check $2 (CI does)." >&2
     missing=1
 }
 failed=0

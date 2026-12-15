@@ -16,7 +16,9 @@
 #   scripts/update.sh [CHANGED]
 #
 # CHANGED, if given, is a file it writes the changed folders to, one per
-# line. Needs gh (logged in, or GH_TOKEN), jq and makepkg. Run as root, it
+# line. It exits with 3 when it left a package as it was because a
+# release's downloads are missing or not attested, and with 1 on any
+# other failure. Needs gh (logged in, or GH_TOKEN), jq and makepkg. Run as root, it
 # runs makepkg as BUILD_USER (default: builder).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -48,18 +50,22 @@ as_builder() {
     fi
 }
 
-# The newest release's tag in a channel, or nothing if there is none.
+# The newest release's tag in a channel, or nothing if there is none:
+# for stable, a release tagged vX.Y.Z; for dev, a pre-release tagged
+# vX.Y.Z-dev.N. Drafts are left out. A failed request stops the script.
 newest() {
-    local repo=$1 channel=$2
+    local repo=$1 channel=$2 pattern prerelease
     if [ "$channel" = stable ]; then
-        # 404 when there is no stable release yet.
-        gh api "repos/$owner/$repo/releases/latest" --jq .tag_name 2>/dev/null || true
+        pattern='^v[0-9]+[.][0-9]+[.][0-9]+$'
+        prerelease=false
     else
-        gh api "repos/$owner/$repo/releases?per_page=50" --jq '
-            [.[] | select(.prerelease and (.draft | not)
-                          and (.tag_name | test("^v[0-9]+[.][0-9]+[.][0-9]+-dev[.][0-9]+$")))]
-            | sort_by(.created_at) | last | .tag_name // empty'
+        pattern='^v[0-9]+[.][0-9]+[.][0-9]+-dev[.][0-9]+$'
+        prerelease=true
     fi
+    gh api "repos/$owner/$repo/releases?per_page=50" --jq "
+        [.[] | select(.prerelease == $prerelease and (.draft | not)
+                      and (.tag_name | test(\"$pattern\")))]
+        | sort_by(.created_at) | last | .tag_name // empty"
 }
 
 # A release's version as an Arch pkgver: 0.1.0 stays, 0.1.0-dev.181 is
@@ -94,7 +100,7 @@ status=0
 while read -r -u 3 folder repo channel kind prefix; do
     [ -n "$folder" ] || continue
     pkgbuild=$folder/PKGBUILD
-    tag=$(newest "$repo" "$channel")
+    tag=$(newest "$repo" "$channel") || exit 1
     if [ -z "$tag" ]; then
         echo "$folder: $repo has no $channel release yet."
         continue
@@ -119,7 +125,7 @@ while read -r -u 3 folder repo channel kind prefix; do
         done
         if [ "$ok" = 0 ]; then
             echo "$folder: left at $old, since $tag's downloads are not all there and attested." >&2
-            status=1
+            status=3
             unset sums
             continue
         fi

@@ -46,8 +46,14 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           chown -R builder "$GITHUB_WORKSPACE"
-          if ! scripts/update.sh "$RUNNER_TEMP/changed"; then
+          # 3: some packages were left as they were, which is worth a
+          # warning but not a failure; anything else fails.
+          status=0
+          scripts/update.sh "$RUNNER_TEMP/changed" || status=$?
+          if [ "$status" = 3 ]; then
             echo "::warning::Some packages were left as they are: a release's downloads are missing or not attested. See this step's log."
+          elif [ "$status" != 0 ]; then
+            exit "$status"
           fi
       - name: Build, check and install
         env:
