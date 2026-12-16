@@ -9,7 +9,7 @@
 # download checks out.
 
 pkgname=hermod-dev-bin
-pkgver=0.1.0dev415
+pkgver=0.1.0dev428
 pkgrel=1
 pkgdesc="Privacy-first push-to-talk app: channels and contacts, end-to-end encrypted, screen reader friendly (prebuilt dev build)"
 arch=('x86_64' 'aarch64')
@@ -32,8 +32,8 @@ _version=${pkgver/dev/-dev.}
 _name=hermod-$_version-linux
 source_x86_64=("$_name-x86_64.tar.gz::$url/releases/download/v$_version/$_name-x86_64.tar.gz")
 source_aarch64=("$_name-aarch64.tar.gz::$url/releases/download/v$_version/$_name-aarch64.tar.gz")
-sha256sums_x86_64=('f2bf2992c9acf9adfc6dfd6a8d87244403c8a09c620cf93def52cc2d32884b2d')
-sha256sums_aarch64=('2b19b50729ebb99a14158a6f4fb841b67fc0b18e3a4e12fc188ffc189ae514ee')
+sha256sums_x86_64=('a4fb806e4a356fc6502462d81ccf7fee7cca97c23b5cc264db846375cacad383')
+sha256sums_aarch64=('829e590c246ea3fddd353656337d1240aaac710084e978411d29a1a8880593ed')
 
 package() {
     cd "$_name-$CARCH"
