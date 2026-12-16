@@ -9,7 +9,7 @@
 # download checks out.
 
 pkgname=hermod-cli-dev-bin
-pkgver=0.1.0dev181
+pkgver=0.1.0dev412
 pkgrel=1
 pkgdesc="Hermod push-to-talk for Linux terminals and consoles: the terminal client, the terminal UI and a background service (prebuilt dev build)"
 arch=('x86_64' 'aarch64')
@@ -30,8 +30,8 @@ _version=${pkgver/dev/-dev.}
 _name=hermod-$_version-linux
 source_x86_64=("$_name-x86_64.tar.gz::$url/releases/download/v$_version/$_name-x86_64.tar.gz")
 source_aarch64=("$_name-aarch64.tar.gz::$url/releases/download/v$_version/$_name-aarch64.tar.gz")
-sha256sums_x86_64=('SKIP')
-sha256sums_aarch64=('SKIP')
+sha256sums_x86_64=('f02daac0882fb2ff073dbf9fcad503307fe33de9f866af0b63c818fe956d2f98')
+sha256sums_aarch64=('8d4c75478d7fbb9a7f663ba1f4d9da3e4de4a6f93292dd75e44d3c8152f4b5f6')
 
 package() {
     cd "$_name-$CARCH"

@@ -1,6 +1,6 @@
 pkgbase = hermod-cli-dev-bin
 	pkgdesc = Hermod push-to-talk for Linux terminals and consoles: the terminal client, the terminal UI and a background service (prebuilt dev build)
-	pkgver = 0.1.0dev181
+	pkgver = 0.1.0dev412
 	pkgrel = 1
 	url = https://github.com/CatsAreCool710/hermod-client
 	install = hermod-cli.install
@@ -16,14 +16,14 @@ pkgbase = hermod-cli-dev-bin
 	depends = glibc
 	optdepends = openal: sound through PipeWire or PulseAudio, also in a text console
 	optdepends = gnome-keyring: keep the login in a keyring rather than a private file
-	provides = hermod-cli=0.1.0dev181
+	provides = hermod-cli=0.1.0dev412
 	conflicts = hermod-cli
 	conflicts = hermod-cli-bin
 	options = !strip
 	options = !debug
-	source_x86_64 = hermod-0.1.0-dev.181-linux-x86_64.tar.gz::https://github.com/CatsAreCool710/hermod-client/releases/download/v0.1.0-dev.181/hermod-0.1.0-dev.181-linux-x86_64.tar.gz
-	sha256sums_x86_64 = SKIP
-	source_aarch64 = hermod-0.1.0-dev.181-linux-aarch64.tar.gz::https://github.com/CatsAreCool710/hermod-client/releases/download/v0.1.0-dev.181/hermod-0.1.0-dev.181-linux-aarch64.tar.gz
-	sha256sums_aarch64 = SKIP
+	source_x86_64 = hermod-0.1.0-dev.412-linux-x86_64.tar.gz::https://github.com/CatsAreCool710/hermod-client/releases/download/v0.1.0-dev.412/hermod-0.1.0-dev.412-linux-x86_64.tar.gz
+	sha256sums_x86_64 = f02daac0882fb2ff073dbf9fcad503307fe33de9f866af0b63c818fe956d2f98
+	source_aarch64 = hermod-0.1.0-dev.412-linux-aarch64.tar.gz::https://github.com/CatsAreCool710/hermod-client/releases/download/v0.1.0-dev.412/hermod-0.1.0-dev.412-linux-aarch64.tar.gz
+	sha256sums_aarch64 = 8d4c75478d7fbb9a7f663ba1f4d9da3e4de4a6f93292dd75e44d3c8152f4b5f6
 
 pkgname = hermod-cli-dev-bin
