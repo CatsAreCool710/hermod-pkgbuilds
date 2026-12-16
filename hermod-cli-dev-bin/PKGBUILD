@@ -15,7 +15,9 @@ pkgdesc="Hermod push-to-talk for Linux terminals and consoles: the terminal clie
 arch=('x86_64' 'aarch64')
 url="https://github.com/CatsAreCool710/hermod-client"
 license=('GPL-3.0-or-later')
-depends=('openssl' 'alsa-lib' 'zlib' 'brotli' 'zstd' 'gcc-libs' 'glibc')
+# The downloads are built on Ubuntu 24.04 against OpenSSL 3, which Arch
+# keeps beside its newer OpenSSL as openssl-3.
+depends=('openssl-3' 'alsa-lib' 'zlib' 'brotli' 'zstd' 'gcc-libs' 'glibc')
 optdepends=('openal: sound through PipeWire or PulseAudio, also in a text console'
             'gnome-keyring: keep the login in a keyring rather than a private file')
 provides=("hermod-cli=$pkgver")
