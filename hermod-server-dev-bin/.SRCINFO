@@ -1,6 +1,6 @@
 pkgbase = hermod-server-dev-bin
 	pkgdesc = Privacy-first push-to-talk server: it relays end-to-end encrypted voice and text it cannot read (prebuilt dev build)
-	pkgver = 0.1.0dev388
+	pkgver = 0.1.0dev402
 	pkgrel = 1
 	url = https://github.com/CatsAreCool710/hermod-server
 	install = hermod-server.install
@@ -10,15 +10,15 @@ pkgbase = hermod-server-dev-bin
 	depends = gcc-libs
 	depends = glibc
 	depends = ca-certificates
-	provides = hermod-server=0.1.0dev388
+	provides = hermod-server=0.1.0dev402
 	conflicts = hermod-server
 	conflicts = hermod-server-bin
 	options = !strip
 	options = !debug
 	backup = etc/hermod/hermod.toml
-	source_x86_64 = hermod-server-0.1.0-dev.388-linux-x86_64.tar.gz::https://github.com/CatsAreCool710/hermod-server/releases/download/v0.1.0-dev.388/hermod-server-0.1.0-dev.388-linux-x86_64.tar.gz
-	sha256sums_x86_64 = e7a069fa49b985a42bdda4ddca23bd79688706551456582e0c141ff0152ddf87
-	source_aarch64 = hermod-server-0.1.0-dev.388-linux-aarch64.tar.gz::https://github.com/CatsAreCool710/hermod-server/releases/download/v0.1.0-dev.388/hermod-server-0.1.0-dev.388-linux-aarch64.tar.gz
-	sha256sums_aarch64 = 66edc7d5e7a2841bfb1f754b76ca7b6f66421274b8145482a356b4a0bbec26b1
+	source_x86_64 = hermod-server-0.1.0-dev.402-linux-x86_64.tar.gz::https://github.com/CatsAreCool710/hermod-server/releases/download/v0.1.0-dev.402/hermod-server-0.1.0-dev.402-linux-x86_64.tar.gz
+	sha256sums_x86_64 = 65e919d69d885cbd33ed9ccbfff451edb5a11b5761f220e769cc8699d9660097
+	source_aarch64 = hermod-server-0.1.0-dev.402-linux-aarch64.tar.gz::https://github.com/CatsAreCool710/hermod-server/releases/download/v0.1.0-dev.402/hermod-server-0.1.0-dev.402-linux-aarch64.tar.gz
+	sha256sums_aarch64 = 74a55977fae466ed04a2e9b627bc61fe0f86cf8eddc181778b06e0799e9ea177
 
 pkgname = hermod-server-dev-bin
