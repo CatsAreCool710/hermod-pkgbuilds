@@ -1,6 +1,6 @@
 pkgbase = hermod-dev-bin
 	pkgdesc = Privacy-first push-to-talk app: channels and contacts, end-to-end encrypted, screen reader friendly (prebuilt dev build)
-	pkgver = 0.1.0dev468
+	pkgver = 0.1.0dev485
 	pkgrel = 1
 	url = https://github.com/CatsAreCool710/hermod-client
 	arch = x86_64
@@ -24,14 +24,14 @@ pkgbase = hermod-dev-bin
 	optdepends = openal: sound through PipeWire or PulseAudio
 	optdepends = orca: screen reader
 	optdepends = gnome-keyring: stay logged in (any Secret Service provider works)
-	provides = hermod=0.1.0dev468
+	provides = hermod=0.1.0dev485
 	conflicts = hermod
 	conflicts = hermod-bin
 	options = !strip
 	options = !debug
-	source_x86_64 = hermod-0.1.0-dev.468-linux-x86_64.tar.gz::https://github.com/CatsAreCool710/hermod-client/releases/download/v0.1.0-dev.468/hermod-0.1.0-dev.468-linux-x86_64.tar.gz
-	sha256sums_x86_64 = 3ef689bc3d81da7d2c8972a82e07efc5326efc2bd5950b066fb7dacbbfdda7c0
-	source_aarch64 = hermod-0.1.0-dev.468-linux-aarch64.tar.gz::https://github.com/CatsAreCool710/hermod-client/releases/download/v0.1.0-dev.468/hermod-0.1.0-dev.468-linux-aarch64.tar.gz
-	sha256sums_aarch64 = 41669f9bdb355736bce92f80ca4b1d77db3fdfe830bd458eaff6ba5f0e9c9fed
+	source_x86_64 = hermod-0.1.0-dev.485-linux-x86_64.tar.gz::https://github.com/CatsAreCool710/hermod-client/releases/download/v0.1.0-dev.485/hermod-0.1.0-dev.485-linux-x86_64.tar.gz
+	sha256sums_x86_64 = 54f10b500d928a66c30eae54485c374315521074cbfa3a237f3a2c356d582e9a
+	source_aarch64 = hermod-0.1.0-dev.485-linux-aarch64.tar.gz::https://github.com/CatsAreCool710/hermod-client/releases/download/v0.1.0-dev.485/hermod-0.1.0-dev.485-linux-aarch64.tar.gz
+	sha256sums_aarch64 = 4b59891a16d2548b88cefb2b387e9141583caa8579affb0bb459887802f935a6
 
 pkgname = hermod-dev-bin
