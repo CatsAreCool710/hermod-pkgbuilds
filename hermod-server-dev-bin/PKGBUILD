@@ -10,7 +10,7 @@
 # pins only once GitHub's build attestation for the download checks out.
 
 pkgname=hermod-server-dev-bin
-pkgver=0.1.0dev402
+pkgver=0.1.0dev538
 pkgrel=1
 pkgdesc="Privacy-first push-to-talk server: it relays end-to-end encrypted voice and text it cannot read (prebuilt dev build)"
 arch=('x86_64' 'aarch64')
@@ -28,8 +28,8 @@ _version=${pkgver/dev/-dev.}
 _name=hermod-server-$_version-linux
 source_x86_64=("$_name-x86_64.tar.gz::$url/releases/download/v$_version/$_name-x86_64.tar.gz")
 source_aarch64=("$_name-aarch64.tar.gz::$url/releases/download/v$_version/$_name-aarch64.tar.gz")
-sha256sums_x86_64=('65e919d69d885cbd33ed9ccbfff451edb5a11b5761f220e769cc8699d9660097')
-sha256sums_aarch64=('74a55977fae466ed04a2e9b627bc61fe0f86cf8eddc181778b06e0799e9ea177')
+sha256sums_x86_64=('1d19d4afadac45c7f0cb05c110650b8b45d42cc8060871c5ea5e28989b75cf2c')
+sha256sums_aarch64=('88a3eed75634aed619c73a769fa81101e8f56ab8da8232246ca6a2a06bbcb2f4')
 
 package() {
     cd "$_name-$CARCH"
